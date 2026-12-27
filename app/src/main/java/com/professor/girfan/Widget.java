@@ -33,11 +33,11 @@ public class Widget extends AppWidgetProvider {
             String t = o.optString("theme");
             v.setInt(R.id.root, "setBackgroundResource", t.equals("lime") ? R.drawable.w_lime : t.equals("blue") ? R.drawable.w_blue : R.drawable.w_green);
             boolean hide = o.optBoolean("hide");
-            String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()), s = c.getString(R.string.w_wait);
+            String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()), s = c.getString(R.string.w_wait), sp = "";
             JSONArray a = o.getJSONArray("days");
-            for (int i = 0; i < a.length(); i++) { JSONObject d = a.getJSONObject(i); if (d.getString("d").equals(day)) s = (d.optBoolean("n") ? "\u2212" : "") + d.getString("v"); }
+            for (int i = 0; i < a.length(); i++) { JSONObject d = a.getJSONObject(i); if (d.getString("d").equals(day)) { s = (d.optBoolean("n") ? "\u2212" : "") + d.getString("v"); sp = d.optString("b"); } }
             v.setTextViewText(R.id.today, hide ? "••••" : s);
-            v.setTextViewText(R.id.bal, hide ? "••••" : (o.optBoolean("neg") ? "\u2212" : "") + o.optString("bal"));
+            v.setTextViewText(R.id.bal, hide ? "••••" : sp);
         } catch (JSONException ignored) { }
         return v;
     }

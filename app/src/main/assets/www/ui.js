@@ -53,7 +53,7 @@ function back() {
 window.onBack = back;
 function render(top) {
   const el = $('#app'), y = top ? 0 : el.scrollTop, hs = top ? [] : [...el.querySelectorAll('.chips,.qk')].map(x => x.scrollLeft);
-  theme();
+  theme(); $('#scrim').className = S.set.onboard && cur().p === 'home' && S.set.theme !== 'green' ? 'h' : S.set.onboard ? '' : 'off';
   el.className = S.set.onboard ? '' : 'ob0';
   if (!S.set.onboard) { el.innerHTML = P.welcome(); $('#nav').className = 'off'; localize(el); return; }
   const c = cur(); el.innerHTML = `<div class="pg" ${top ? '' : 'style="animation:none"'}>${P[c.p](c.a)}</div>`; localize(el); el.scrollTop = y;
@@ -99,8 +99,8 @@ let toT = 0, undoF = null;
 function toast(t, un) { undoF = un || null; $('#toast').innerHTML = `<div>${h(t)}${un ? `<button ${attr('undo')}>${ic('undo-2')}گەڕاندنەوە</button>` : ''}</div>`; localize($('#toast')); clearTimeout(toT); toT = setTimeout(() => { $('#toast').innerHTML = ''; undoF = null; }, un ? 7000 : 2800); }
 Act.undo = () => { const u = undoF; $('#toast').innerHTML = ''; undoF = null; if (u) u(); };
 function sync() { // ویجێت و بیرخستنەوەکان
-  const td = today(), days = []; for (let i = 0; i < 31; i++) { const x = todayLeft(addD(td, i)); days.push({ d: addD(td, i), v: dg(nf(x.left)) + ' ' + cu(S.set.cur), n: x.left < 0 }); }
-  N.widget({ theme: S.set.theme, hide: S.set.hide || N.hasPin(), bal: dg(nf(total())) + ' ' + cu(S.set.cur), neg: total() < 0, days });
+  const td = today(), H = hand(), c_ = cu(S.set.cur), days = [...Array(31)].map((_, i) => ({ d: addD(td, i), v: dg(nf(H.close)) + ' ' + c_, n: H.close < 0, b: dg(nf(i ? 0 : H.out)) + ' ' + c_ }));
+  N.widget({ theme: S.set.theme, hide: S.set.hide || N.hasPin(), days });
   const L = [], at = (d, hr) => { const x = pd(d); x.setHours(hr, 0, 0, 0); return x.getTime(); }, now = Date.now(), put = (t, a, b) => t > now && L.push({ at: t, t: dg(a), x: dg(b.replace(/[\u2066\u2069]/g, '')) });
   const pv = N.hasPin(), am = b => pv || S.set.hide ? '' : f(b.a, b.cur);
   for (const b of bills(addD(td, -1), addD(td, 62))) if (!b.paid && !(b.o.auto)) { const n = b.o.remind == null ? 1 : +b.o.remind; if (n > 0) put(at(addD(b.d, -n), 10), `${b.name}: ${n === 1 ? 'سبەی' : n + ' ڕۆژی تر'} کاتیەتی`, am(b)); put(at(b.d, 10), `${b.name}: ئەمڕۆ کاتیەتی`, am(b)); }
