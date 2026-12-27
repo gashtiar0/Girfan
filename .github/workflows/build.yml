@@ -29,6 +29,12 @@ jobs:
       - run: cp app/build/outputs/apk/release/*.apk Girfan.apk
       - uses: actions/upload-artifact@v4
         with: { name: Girfan, path: Girfan.apk }
+      - name: Unsigned build branch
+        if: env.GIRFAN_KEYSTORE == ''
+        run: |
+          mkdir "$RUNNER_TEMP/out" && cp Girfan.apk "$RUNNER_TEMP/out/Girfan-unsigned.apk" && cd "$RUNNER_TEMP/out"
+          git init -q -b apk-unsigned && git add . && git -c user.name=github-actions -c user.email=actions@github.com commit -qm "build ${{ github.run_number }} (${{ github.sha }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-unsigned
       - name: Release
         if: env.GIRFAN_KEYSTORE != ''
         env: { GH_TOKEN: '${{ github.token }}' }
