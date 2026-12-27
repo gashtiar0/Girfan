@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="add" android:enabled="true" android:icon="@drawable/sc_add" android:shortcutShortLabel="@string/s_add" android:shortcutLongLabel="@string/s_add_l"><intent android:action="com.professor.girfan.add" android:targetPackage="com.professor.girfan" android:targetClass="com.professor.girfan.MainActivity"><extra android:name="go" android:value="add" /></intent></shortcut>
+    <shortcut android:shortcutId="inc" android:enabled="true" android:icon="@drawable/sc_inc" android:shortcutShortLabel="@string/s_inc" android:shortcutLongLabel="@string/s_inc_l"><intent android:action="com.professor.girfan.inc" android:targetPackage="com.professor.girfan" android:targetClass="com.professor.girfan.MainActivity"><extra android:name="go" android:value="inc" /></intent></shortcut>
+    <shortcut android:shortcutId="receipt" android:enabled="true" android:icon="@drawable/sc_rec" android:shortcutShortLabel="@string/s_rec" android:shortcutLongLabel="@string/s_rec_l"><intent android:action="com.professor.girfan.receipt" android:targetPackage="com.professor.girfan" android:targetClass="com.professor.girfan.MainActivity"><extra android:name="go" android:value="receipt" /></intent></shortcut>
+</shortcuts>

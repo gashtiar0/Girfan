@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <color name="bg">#123C2D</color>
+    <color name="ic_bg">#123C2D</color>
+    <string name="s_add">خەرجی</string>
+    <string name="s_add_l">خەرجی زیاد بکە</string>
+    <string name="s_inc">داهات</string>
+    <string name="s_inc_l">داهات زیاد بکە</string>
+    <string name="s_rec">وەسڵ</string>
+    <string name="s_rec_l">وەسڵی ئەمڕۆ</string>
+    <string name="w_desc">پارەی ئەمڕۆ و تۆمارکردنی خێرا</string>
+    <string name="w_today">ئەمڕۆ ماوە</string>
+    <string name="w_bal">پارەی ماوە</string>
+    <string name="w_wait">ئەپەکە بکەرەوە</string>
+</resources>

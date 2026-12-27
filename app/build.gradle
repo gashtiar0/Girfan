@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.professor.girfan'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.professor.girfan'
+        minSdk 24
+        targetSdk 35
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger())
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+    // کلیلی واژۆ لە GitHub Secrets دێت، هەرگیز لەناو ڕیپۆکەدا دانانرێت
+    def ks = System.getenv('GIRFAN_KEYSTORE')
+    signingConfigs { if (ks) fixed { storeFile file(ks); storePassword System.getenv('KEYSTORE_PASS'); keyAlias 'girfan'; keyPassword System.getenv('KEYSTORE_PASS') } }
+    buildTypes { release { minifyEnabled false; if (ks) signingConfig signingConfigs.fixed } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'SetJavaScriptEnabled','OldTargetApi','GradleDependency','AndroidGradlePluginVersion' }
+}
