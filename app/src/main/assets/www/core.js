@@ -28,9 +28,9 @@ const defCats = () => [
 ].map(([id, name, icon, type], i) => ({ id, name, icon, type, col: i % 8, budget: 0, sys: SYS.includes(id) }));
 
 const blank = () => ({
-  v: 2,
+  v: 3, days: {},
   set: { name: '', theme: 'lime', mode: 'auto', cur: 'IQD', rate: 150000, monthStart: 1, budget: 0, hide: false, digits: 'latin', onboard: false, shop: true, daily: false, dailyAt: 21, bio: false, rstyle: 'paper', rno: 0, lastBackup: '', since: today() },
-  wallets: [{ id: 'cash', name: 'کاش', icon: 'banknote', cur: 'IQD', init: 0, shop: false }, { id: 'bank', name: 'بانک', icon: 'landmark', cur: 'IQD', init: 0, shop: false }, { id: 'fib', name: 'FIB', icon: 'smartphone', cur: 'IQD', init: 0, shop: false }, { id: 'box', name: 'دەخیلە', icon: 'piggy-bank', cur: 'IQD', init: 0, shop: false, box: true, target: 0, until: '' }],
+  wallets: [{ id: 'cash', name: 'گیرفان', icon: 'banknote', cur: 'IQD', init: 0, shop: false }, { id: 'bank', name: 'بانک', icon: 'landmark', cur: 'IQD', init: 0, shop: false }, { id: 'fib', name: 'FIB', icon: 'smartphone', cur: 'IQD', init: 0, shop: false }, { id: 'box', name: 'دەخیلە', icon: 'piggy-bank', cur: 'IQD', init: 0, shop: false, box: true, target: 0, until: '' }],
   cats: defCats(), tx: [], debts: [], rec: [], qura: [], goals: [], env: [], trips: [], splits: [], shop: [], car: [], chal: [], medals: [],
   quick: [{ id: 'q1', n: 'نان', a: 1000, cur: 'IQD', c: 'food' }, { id: 'q2', n: 'چا و قاوە', a: 2000, cur: 'IQD', c: 'fun' }, { id: 'q3', n: 'بەنزین', a: 25000, cur: 'IQD', c: 'fuel' }, { id: 'q4', n: 'تەکسی', a: 4000, cur: 'IQD', c: 'fuel' }],
   counts: [], receipts: {}, carOil: 5000
@@ -99,6 +99,12 @@ function ledger(a, b, ws = myW()) {
     rows.push({ t, v });
   }
   return { open: rnd(open), inc: rnd(inc), out: rnd(out), kept: rnd(kept), adj: rnd(adj), mv: rnd(mv), close: rnd(open + inc - out - kept + adj + mv), rows: rows.reverse() };
+}
+/* ڕۆژانە: ئەو بڕەی بۆ یەک ڕۆژ دایدەنێیت؛ جیاوازە لەو پارەیەی لە گیرفانتدایە */
+const allow = d => S.days[d] != null ? S.days[d] : S.set.allow || 0;
+function daily_(d = today()) {
+  const a = allow(d), used = rnd(sum(txs(d, d, 'me', 'e').filter(t => !isBill(t)), base));
+  return { a, used, left: rnd(a - used) };
 }
 const hand = (d = today()) => ledger(d, d, [mainW()]);          // پارەی دەستی یەک ڕۆژ
 const elseOut = d => rnd(sum(txs(d, d, 'me', 'e').filter(t => t.w !== mainW().id), base)); // لە جزدانی تر
@@ -229,6 +235,7 @@ const envLeft = e => rnd(sum(e.fills, f => f.a) - sum(S.tx.filter(t => t.t === '
 /* ---------- ئاگاداری زیرەک ---------- */
 function alerts(f) {
   const day = today(), k = pk(day), out = [], A = (l, ic, s, go) => out.push({ l, ic, s, go });
+  const dy = daily_(day); if (dy.a && dy.left < 0) A(2, 'wallet', `ئەمڕۆ ${f(-dy.left)} زیاترت خەرج کرد لە ڕۆژانەکەت`, 'home');
   for (const b of budgets(k)) { const r = b.v / b.b; if (r > 1) A(2, 'triangle-alert', `بودجەی «${b.c.name}» بە ${f(b.v - b.b)} تێپەڕیوە`, 'budgets'); else if (r >= .8) A(1, 'gauge', `${Math.round(r * 100)}٪ی بودجەی «${b.c.name}» خەرج کراوە، ${f(b.b - b.v)} ماوە`, 'budgets'); }
   if (S.set.budget) { const v = spent(pStart(k), day, 'me'); if (v > S.set.budget) A(2, 'triangle-alert', `بودجەی گشتیی مانگ بە ${f(v - S.set.budget)} تێپەڕیوە`, 'budgets'); }
   for (const b of bills(pStart(addM(k, -1)), addD(day, 3))) if (!b.paid && b.t === 'e') { const n = diffD(day, b.d); A(n < 0 ? 2 : 1, 'calendar-clock', `«${b.name}» ${n < 0 ? -n + ' ڕۆژ دواکەوتووە' : n === 0 ? 'ئەمڕۆ کاتیەتی' : n + ' ڕۆژی ماوە'}`, 'bills'); }
@@ -291,8 +298,16 @@ function clean(o) { // پشکنینی فایلی هێنراو پێش بەکار�
     const old = new Set(r.tx.filter(t => t.ref && t.ref.k === 'debt' && t.d < r.set.since).map(t => t.id));
     r.tx = r.tx.filter(t => !old.has(t.id));
     r.debts.forEach(d => { if (old.has(d.tx)) d.tx = ''; (d.pays || []).forEach(p => { if (old.has(p.tx)) p.tx = ''; }); });
-    r.cats.forEach(c => { if (SYS.includes(c.id)) c.sys = true; }); r.v = 2;
+    r.cats.forEach(c => { if (SYS.includes(c.id)) c.sys = true; });
+  }
+  if (!r.days || typeof r.days !== 'object' || Array.isArray(r.days)) r.days = {};
+  if (!(o.v >= 3)) { // پارەی کۆنی ناو دەخیلە لە گیرفان کەم کرابووەوە؛ لێرە ڕاست دەکرێتەوە
+    const bx = new Set(r.wallets.filter(w => w.box).map(w => w.id)), sv = S; S = r;
+    r.tx.forEach(t => { if (t.t === 'x' && bx.has(t.w2) && !bx.has(t.w) && t.d < r.set.since) t.w = ''; });
+    const c = by(r.wallets, 'cash'); if (c && c.name === 'کاش') c.name = 'گیرفان';
+    const w = mainW(), v = wBal(w); if (v < 0) w.init = rnd(w.init - v, w.cur);
+    S = sv; r.v = 3;
   }
   return r;
 }
-if (typeof module !== 'undefined') module.exports = { blank, stored, hand, setHand, worth, calc, addTx, delTx, payBill, bills, ledger, total, todayLeft, predict, score, alerts, settle, zakat, instal, runAuto, kurd, pk, pStart, pEnd, freeMoney, envLeft, chalState, conv, wBal, clean, spent, income, budgets, debtLeft, addD, get S() { return S; }, set S(v) { S = v; }, set NOW(v) { NOW = v; } };
+if (typeof module !== 'undefined') module.exports = { blank, stored, hand, setHand, daily: daily_, worth, calc, addTx, delTx, payBill, bills, ledger, total, todayLeft, predict, score, alerts, settle, zakat, instal, runAuto, kurd, pk, pStart, pEnd, freeMoney, envLeft, chalState, conv, wBal, clean, spent, income, budgets, debtLeft, addD, get S() { return S; }, set S(v) { S = v; }, set NOW(v) { NOW = v; } };

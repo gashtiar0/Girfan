@@ -99,7 +99,7 @@ let toT = 0, undoF = null;
 function toast(t, un) { undoF = un || null; $('#toast').innerHTML = `<div>${h(t)}${un ? `<button ${attr('undo')}>${ic('undo-2')}گەڕاندنەوە</button>` : ''}</div>`; localize($('#toast')); clearTimeout(toT); toT = setTimeout(() => { $('#toast').innerHTML = ''; undoF = null; }, un ? 7000 : 2800); }
 Act.undo = () => { const u = undoF; $('#toast').innerHTML = ''; undoF = null; if (u) u(); };
 function sync() { // ویجێت و بیرخستنەوەکان
-  const td = today(), H = hand(), c_ = cu(S.set.cur), days = [...Array(31)].map((_, i) => ({ d: addD(td, i), v: dg(nf(H.close)) + ' ' + c_, n: H.close < 0, b: dg(nf(i ? 0 : H.out)) + ' ' + c_ }));
+  const td = today(), c_ = ' ' + cu(S.set.cur), pk_ = hand().close, dy = daily_(), mk = v => (v < 0 ? '−' : '') + dg(nf(v)) + c_, days = [...Array(31)].map((_, i) => { const d = addD(td, i), al = allow(d); return { d, v: al ? mk(i ? al : dy.left) : '—', b: mk(pk_) }; });
   N.widget({ theme: S.set.theme, hide: S.set.hide || N.hasPin(), days });
   const L = [], at = (d, hr) => { const x = pd(d); x.setHours(hr, 0, 0, 0); return x.getTime(); }, now = Date.now(), put = (t, a, b) => t > now && L.push({ at: t, t: dg(a), x: dg(b.replace(/[\u2066\u2069]/g, '')) });
   const pv = N.hasPin(), am = b => pv || S.set.hide ? '' : f(b.a, b.cur);
@@ -164,7 +164,7 @@ let yesF = null; Act.yes = () => { const y = yesF; closeSheet(); y && y(); };
 /* دانان/دەستکاری لە لیستێکدا */
 const upsert = (l, o, v) => { if (o) Object.assign(o, v); else l.push(Object.assign({ id: uid() }, v)); };
 const remove = (key, id, msg) => commit(() => { S[key] = S[key].filter(x => x.id !== id); }, msg || 'سڕایەوە', true);
-const curF = { k: 'cur' };
+const wnm = id => (by(S.wallets, id) || {}).name || 'پێشتر هەبوو'; // جزدانی بەتاڵ: پارەیەک لە دەرەوەی گیرفان
 const wOpts = all => S.wallets.filter(w => all || !w.box).map(w => [w.id, w.name, w.icon]);
 const cOpts = t => S.cats.filter(c => c.type === t && !c.sys).map(c => [c.id, c.name, c.icon]);
 const ICSET = ['utensils', 'shopping-basket', 'shopping-cart', 'coffee', 'fuel', 'car', 'bus', 'house', 'zap', 'plug', 'droplets', 'wifi', 'smartphone', 'tv', 'users', 'baby', 'heart-pulse', 'pill', 'shirt', 'scissors', 'gift', 'plane', 'ticket', 'dumbbell', 'graduation-cap', 'school', 'book-open', 'briefcase', 'store', 'package', 'wrench', 'hammer', 'sofa', 'dog', 'flower-2', 'cigarette', 'banknote', 'landmark', 'credit-card', 'gem', 'coins', 'target', 'star', 'piggy-bank', 'vault', 'circle-ellipsis'];

@@ -15,14 +15,14 @@ const recNo = key => { if (!S.receipts[key]) { S.receipts[key] = ++S.set.rno; sa
 function recData(a) {
   if (a.tx) {
     const t = by(S.tx, a.tx); if (!t) return null; const w = by(S.wallets, t.w) || {}, w2 = by(S.wallets, t.w2) || {};
-    const rows = [['جۆر', { e: 'خەرجی', i: 'داهات', x: 'گواستنەوە' }[t.t]]]; if (t.t !== 'x') rows.push(['پۆل', cat(t.c).name]); if (t.n) rows.push(['تێبینی', t.n]); if (t.p) rows.push(['شوێن', t.p]); rows.push(['جزدان', t.t === 'x' ? `${w.name} ← ${w2.name}` : w.name || '']); if (t.cur !== S.set.cur) rows.push(['بەرامبەر', fx(base(t))]);
+    const rows = [['جۆر', { e: 'خەرجی', i: 'داهات', x: 'گواستنەوە' }[t.t]]]; if (t.t !== 'x') rows.push(['پۆل', cat(t.c).name]); if (t.n) rows.push(['تێبینی', t.n]); if (t.p) rows.push(['شوێن', t.p]); rows.push(['جزدان', t.t === 'x' ? `${wnm(t.w)} ← ${wnm(t.w2)}` : w.name || '']); if (t.cur !== S.set.cur) rows.push(['بەرامبەر', fx(base(t))]);
     return { key: 't' + t.id, title: t.t === 'i' ? 'وەسڵی وەرگرتن' : t.t === 'x' ? 'وەسڵی گواستنەوە' : 'وەسڵی خەرجی', sub: full(t.d) + (t.tm ? ' · ' + t.tm : ''), open: null, rows, sums: [], tl: 'کۆی گشتی', tv: fx(t.a, t.cur) };
   }
   const one = a.from === a.to, L = one ? hand(a.from) : ledger(a.from, a.to), oth = one ? elseOut(a.from) : 0, rows = [];
   if (L.rows.length <= 45) L.rows.forEach(({ t, v }) => rows.push([(t.t === 's' ? 'پارەی نووسراو' : t.t === 'x' ? (v < 0 ? 'هەڵگرتن / گواستنەوە' : 'دەرهێنان / گواستنەوە') : t.n || t.p || cat(t.c).name) + (one ? '' : '  ·  ' + dShort(t.d)), fx(v, S.set.cur, 1)]));
   else { const g = {}; L.rows.forEach(({ t, v }) => { const k = t.t === 's' ? 'پارەی نووسراو' : t.t === 'x' ? 'گواستنەوە' : (t.t === 'i' ? 'داهات: ' : '') + cat(t.c).name; g[k] = g[k] || [0, 0]; g[k][0] += v; g[k][1]++; }); Object.entries(g).sort((p, q) => p[1][0] - q[1][0]).forEach(([k, [v, n]]) => rows.push([`${k}  (${n})`, fx(v, S.set.cur, 1)])); }
-  const sums = [['کۆی داهات', fx(L.inc)], ['کۆی خەرجی', fx(-L.out)]]; if (L.kept) sums.push([L.kept > 0 ? 'هەڵگیراو' : 'دەرهێنراو', fx(-L.kept, S.set.cur, 1)]); if (L.adj) sums.push(['پارەی نووسراو', fx(L.adj, S.set.cur, 1)]); if (L.mv) sums.push(['قەرز و قورعە', fx(L.mv, S.set.cur, 1)]); if (oth) sums.push(['لە جزدانی تر خەرج کراوە', fx(oth)]);
-  return { key: a.from + '_' + a.to, title: one ? 'وەسڵی ڕۆژ' : a.k === 'w' ? 'وەسڵی هەفتە' : 'وەسڵی مانگ', sub: one ? full(a.from) : dShort(a.from) + ' تا ' + dShort(a.to) + 'ی ' + a.to.slice(0, 4), open: fx(L.open), rows, sums, tl: 'پارەی ماوە', tv: fx(L.close) };
+  const sums = [['کۆی داهات', fx(L.inc)], ['کۆی خەرجی', fx(-L.out)]]; if (L.kept) sums.push([L.kept > 0 ? 'هەڵگیراو' : 'دەرهێنراو', fx(-L.kept, S.set.cur, 1)]); if (L.adj) sums.push(['پارەی نووسراو', fx(L.adj, S.set.cur, 1)]); if (L.mv) sums.push(['قەرز و قورعە', fx(L.mv, S.set.cur, 1)]); if (one && allow(a.from)) { const q = daily_(a.from); sums.push(['ڕۆژانە', fx(q.a)], ['لە ڕۆژانە ماوە', fx(q.left)]); } if (oth) sums.push(['لە جزدانی تر خەرج کراوە', fx(oth)]);
+  return { key: a.from + '_' + a.to, title: one ? 'وەسڵی ڕۆژ' : a.k === 'w' ? 'وەسڵی هەفتە' : 'وەسڵی مانگ', sub: one ? full(a.from) : dShort(a.from) + ' تا ' + dShort(a.to) + 'ی ' + a.to.slice(0, 4), open: fx(L.open), ol: 'پارەی ناو گیرفان', rows, sums, tl: 'لە گیرفان ماوە', tv: fx(L.close) };
 }
 function drawReceipt(a) {
   const D = recData(a); if (!D) return null; const st = S.set.rstyle, C = TC[S.set.theme], W = 1080, rh = 74, n = Math.max(1, D.rows.length), no = recNo(D.key);
@@ -33,7 +33,7 @@ function drawReceipt(a) {
   const line = (yy, d) => { x.strokeStyle = st === 'paper' ? '#b9bcc0' : ln; x.lineWidth = 2; x.setLineDash(d || st === 'paper' ? [10, 9] : []); x.beginPath(); x.moveTo(L, yy); x.lineTo(R, yy); x.stroke(); x.setLineDash([]); };
   if (st === 'modern') { x.fillStyle = C.a; x.beginPath(); x.roundRect(0, 0, W, 268, [0, 0, 56, 56]); x.fill(); T_(x, D.title, R, 118, { z: 58, w: 800, c: '#fff' }); T_(x, D.sub, R, 178, { z: 30, c: '#d3dadd', mx: 640 }); T_(x, S.set.name, R, 228, { z: 30, c: C.b, w: 700, mx: 600 }); RR(x, L, 74, 220, 66, 33, C.b); T_(x, '#' + no, L + 110, 119, { z: 32, w: 800, a: 'center', c: C.on }); y = 340; }
   else { T_(x, D.title, W / 2, 158, { z: 56, w: 800, a: 'center', c: dark ? C.b : ink }); T_(x, D.sub, W / 2, 210, { z: 30, a: 'center', c: mut, mx: 820 }); T_(x, S.set.name, R, 268, { z: 28, c: ink, w: 700, mx: 520 }); T_(x, 'ژمارە ' + no, L, 268, { z: 28, a: 'left', c: mut }); line(292, 1); y = 350; }
-  if (D.open) { if (st !== 'paper') RR(x, L - 24, y - 50, W - 172, 78, 20, dark ? '#1f2328' : C.t); T_(x, 'پارەی سەرەتا', R, y, { w: 700, c: ink }); T_(x, D.open, L, y, { w: 800, a: 'left', c: ink }); y += 100; }
+  if (D.open) { if (st !== 'paper') RR(x, L - 24, y - 50, W - 172, 78, 20, dark ? '#1f2328' : C.t); T_(x, D.ol, R, y, { w: 700, c: ink }); T_(x, D.open, L, y, { w: 800, a: 'left', c: ink }); y += 100; }
   if (!D.rows.length) { T_(x, 'هیچ مامەڵەیەک نییە', W / 2, y, { a: 'center', c: mut }); y += rh; }
   D.rows.forEach((r, i) => { const w = T_(x, r[1], L, y, { z: 32, w: 700, a: 'left', c: String(r[1]).includes('+') ? (dark ? '#62d072' : '#00751a') : ink, mx: 560 }); T_(x, r[0], R, y, { z: 32, c: ink, mx: W - 250 - w }); if (st !== 'paper' && i < D.rows.length - 1) line(y + 26); y += rh; });
   line(y - 24, 1); y += 36; D.sums.forEach(r => { T_(x, r[0], R, y, { z: 29, c: mut }); T_(x, r[1], L, y, { z: 29, a: 'left', c: mut, w: 700 }); y += 62; });
@@ -106,7 +106,7 @@ function xlsx(sheets) {
   return zip(f);
 }
 Act.xlsx = a => {
-  const T = shown().filter(t => inR(t, a.from, a.to) && (a.sc === 'all' || (t.sc || 'me') === a.sc)).sort(srt), cn = S.set.cur === 'USD' ? 'دۆلار' : 'دینار', wn = i => (by(S.wallets, i) || {}).name || '', ks = []; for (let k = pk(a.from); k <= pk(a.to); k = addM(k, 1)) ks.push(k);
+  const T = shown().filter(t => inR(t, a.from, a.to) && (a.sc === 'all' || (t.sc || 'me') === a.sc)).sort(srt), cn = S.set.cur === 'USD' ? 'دۆلار' : 'دینار', wn = wnm, ks = []; for (let k = pk(a.from); k <= pk(a.to); k = addM(k, 1)) ks.push(k);
   const l = byCat(a.from, a.to, a.sc), E = sum(l, q => q.v) || 1;
   const u = xlsx([{ n: 'مامەڵەکان', r: [['بەروار', 'کات', 'جۆر', 'پۆل', 'بڕ', 'دراو', 'بە ' + cn, 'تێبینی', 'شوێن', 'جزدان', 'هی']].concat(T.map(t => [t.d, t.tm || '', { e: 'خەرجی', i: 'داهات', x: 'گواستنەوە' }[t.t], t.t === 'x' ? '' : cat(t.c).name, t.a, t.cur === 'USD' ? 'دۆلار' : 'دینار', rnd(base(t)), t.n || '', t.p || '', wn(t.w) + (t.t === 'x' ? ' ← ' + wn(t.w2) : ''), t.sc === 'shop' ? 'دوکان' : 'کەسی'])) },
   { n: 'مانگەکان', r: [['مانگ', 'داهات', 'خەرجی', 'جیاوازی']].concat(ks.map(k => { const i = income(pStart(k), pEnd(k), a.sc), e = spent(pStart(k), pEnd(k), a.sc); return [mName(k) + ' ' + k.slice(0, 4), i, e, rnd(i - e)]; })) },
